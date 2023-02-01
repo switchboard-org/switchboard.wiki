@@ -58,6 +58,7 @@ trigger "stomp" "subscribe_to_queue" "main" {
 
 step "http_api" "get" "get_user_details" {
   continue_on_failure = false
+  depends_on = [stomp.subscribe_to_queue.main.id]
   options {
     headers = {
       ContentType = "application/json"
@@ -76,6 +77,34 @@ step "http_api" "get" "get_user_details" {
       login_id = "string"
       created_in = "timestamp:iso8601"
     }
+  }
+}
+
+step "hubspot_crm" "create_contact" "default" {
+  continue_on_failure = false
+  options {
+    email = http_api.get.get_user_details.output["email"]
+    name = http_api.get.get_user_details.output["name"]
+  }
+}
+
+step "sendgrid" "send_email" "default" {
+  continue_on_failure = false
+  options {
+    email = http_api.get.get_user_details.output["email"]
+    template_id = "abc_template_id"
+    variables = {
+      name = http_api.get.get_user_details.output["name"]
+    }
+  }
+}
+
+step "slack" "send_message" "default" {
+  continue_on_failure = false
+  options {
+    channel_id = "abc123",
+    message_title = "New User"
+    message = "${http_api.get.get_user_details.output["name"]} has signed up."
   }
 }
 ```
