@@ -44,7 +44,7 @@ Here is a diagram to visually display the architectural layout of switchboard,
 
 
 ### Authoring Workflows
-Switchboard leverages the HCL (Hashicorp Configuration Language) configuration file type to author workflows and configure other settings for the tool, such as where and how it will be hosted. There are two root-level block types that are supported in these files to author a workflow. They are `trigger` and `step`. Together, they form a workflow. A `trigger` block must be independent, in that it must not rely on any other block. A `step` block must be dependent, in that it must implicitly or explicitly define a dependency on a `trigger` block or another `step` block. Explicit dependencies for `step` blocks are set in the `depends_on` attribute inside the block. Implicit dependencies will be set as the output of another `step` block in the `options` block attribute of the `step`. Here is an example of a `trigger` and a `step` with an implicit dependency,
+Switchboard leverages the HCL (Hashicorp Configuration Language) configuration file type to author workflows and configure other settings for the tool, such as where and how it will be hosted. There are two root-level block types that are supported in these files to author a workflow. They are `trigger` and `step`. Together, they form a workflow. A `trigger` block must be independent, in that it must not rely on any other block. A `step` block must be dependent, in that it must implicitly or explicitly define a dependency on a `trigger` block or another `step` block. Explicit dependencies for `step` blocks are set in the `depends_on` attribute inside the block. Implicit dependencies will be set as the output of another `step` block in the `options` block attribute of the `step`. Here is an example of a `trigger` with multiple 'step' blocks, representing a single workflow,
 
 ```hcl
 trigger "stomp" "subscribe_to_queue" "main" {
@@ -117,5 +117,3 @@ Some additional rules and considerations to be aware of,
 5. Expressions in the `step.options` block are processed differently than variables. They are a more nuanced variable type that represents placeholders for incoming data during workflow processing.
 6. all `step` blocks are ordered by their dependencies via a topological sort. This means that steps can run in parallel!
 7. `step` blocks are not reusable. In the future, `module` blocks will be supported, similar to terraform.
-
-=
